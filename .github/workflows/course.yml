@@ -7,39 +7,23 @@ on:
 permissions:
   contents: read
 jobs:
-  publish:
-    if: github.run_number == 1 && github.repository == 'ssswift/PCPL-2026' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Verify and expand the initial submission
-        run: |
-          echo 'fccd84842aac1542f4e65ddcfd6132ed2df116f589cb36dc28659fa019f967be  PCPL-2026.zip' | sha256sum -c -
-          test ! -e README.md
-          unzip -q PCPL-2026.zip -d "$RUNNER_TEMP"
-          cp -R "$RUNNER_TEMP"/PCPL-2026/* .
-          git add README.md Lab-{1..6} RK-{1,2}
-          test "$(git diff --cached --name-only | wc -l)" -eq 44
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'ПиКЯП: шесть лабораторных и два рубежных контроля, вариант 22'
-          git push origin HEAD:main
   test:
-    needs: publish
-    if: always() && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v6
         with:
-          ref: main
           persist-credentials: false
       - name: Python and Rust
         run: |
           for dir in Lab-1 Lab-5 RK-2; do (cd "$dir" && python3 -m unittest -v); done
           rustc --test Lab-6/main.rs -o "$RUNNER_TEMP/checks"
           "$RUNNER_TEMP/checks"
+      - name: Run lab examples and compare query results
+        run: |
+          python3 Lab-2/main.py
+          python3 Lab-3/lab_python_fp/process_data.py > /dev/null
+          dotnet fsi Lab-4/main.fsx
+          diff <(python3 RK-1/main.py) <(python3 RK-2/main.py)
       - name: Behave
         working-directory: Lab-5
         run: |
