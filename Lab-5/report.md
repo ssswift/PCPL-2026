@@ -1,60 +1,23 @@
-# Лабораторная работа №5
+# ЛАБОРАТОРНАЯ РАБОТА № 5
 
-МГТУ им. Н. Э. Баумана · Кафедра ИУ5
+МГТУ им. Н.Э. Баумана · Факультет ИУ · Кафедра ИУ5
 
-Парадигмы и конструкции языков программирования
+Дисциплина «Парадигмы и конструкции языков программирования»
 
-**Модульное тестирование в Python**
+Стрижов Т.В. · ИУ5-34Б · 2026
 
-Стрижов Тимофей Владимирович · ИУ5-34Б · Москва, 2026
+[Отчёт с титульным листом](report.pdf) · [Исходный макет](report.html)
 
-## Задание и способ решения
-
-Отделить выбор вакансий из ЛР3 от чтения файла и вывода. Проверить обработку пропусков, регистра, порядка и зарплат. Mock заменяет случайный выбор фиксированной суммой. Три сценария Behave описывают наблюдаемое поведение фильтра.
-
-## features/jobs.feature
-
-```gherkin
-Feature: Выбор вакансий
-  Scenario: Сохранение регистра первой записи
-    Given вакансии Программист, ПРОГРАММИСТ
-    When выполнен отбор
-    Then список равен Программист
-
-  Scenario: Слово целиком
-    Given вакансии Программисты, Инженер, Программист-стажёр
-    When выполнен отбор
-    Then список равен Программист-стажёр
-
-  Scenario: Сортировка
-    Given вакансии Программист Б, Программист А
-    When выполнен отбор
-    Then список равен Программист А, Программист Б
-```
-
-## features/steps/jobs_steps.py
-
-```python
-from behave import given, when, then
-from jobs import programmers
+## Модульное тестирование в Python
 
 
-@given("вакансии {titles}")
-def load(context, titles):
-    context.rows = [{"job-name": x} for x in titles.split(", ")]
+### Задание
+
+Выделить логику отбора вакансий из ЛР3, проверить её средствами unittest и Behave. Подменить случайный генератор с помощью Mock, чтобы проверка зарплаты давала воспроизводимый результат.
 
 
-@when("выполнен отбор")
-def select(context):
-    context.result = programmers(context.rows)
+### Отбор вакансий · jobs.py
 
-
-@then("список равен {expected}")
-def check(context, expected):
-    assert context.result == expected.split(", "), context.result
-```
-
-## jobs.py
 
 ```python
 """Выделенная из ЛР3 логика отбора вакансий без печати и ввода."""
@@ -74,8 +37,11 @@ def programmers(rows):
 def offers(rows, draw=randint):
     return [(job, draw(100000, 200000)) for job in programmers(rows)]
 ```
+Функция programmers принимает записи непосредственно. Для каждой профессии сохраняется первое написание. Функция offers принимает генератор суммы как параметр.
 
-## test_jobs.py
+
+## Модульные тесты · test_jobs.py
+
 
 ```python
 import unittest
@@ -102,7 +68,64 @@ class Jobs(unittest.TestCase):
         draw.assert_called_once_with(100000, 200000)
 ```
 
-## Результаты выполнения
+### Проверка вызовов
+
+Для двух записей подходит одна вакансия. Проверка assert_called_once_with подтверждает, что генератор вызывался один раз с границами 100 000 и 200 000.
+
+
+## Сценарии · jobs.feature
+
+
+```python
+Feature: Выбор вакансий
+  Scenario: Сохранение регистра первой записи
+    Given вакансии Программист, ПРОГРАММИСТ
+    When выполнен отбор
+    Then список равен Программист
+
+  Scenario: Слово целиком
+    Given вакансии Программисты, Инженер, Программист-стажёр
+    When выполнен отбор
+    Then список равен Программист-стажёр
+
+  Scenario: Сортировка
+    Given вакансии Программист Б, Программист А
+    When выполнен отбор
+    Then список равен Программист А, Программист Б
+```
+
+### Шаги сценариев · jobs_steps.py
+
+
+```python
+from behave import given, when, then
+from jobs import programmers
+
+
+@given("вакансии {titles}")
+def load(context, titles):
+    context.rows = [{"job-name": x} for x in titles.split(", ")]
+
+
+@when("выполнен отбор")
+def select(context):
+    context.result = programmers(context.rows)
+
+
+@then("список равен {expected}")
+def check(context, expected):
+    assert context.result == expected.split(", "), context.result
+```
+
+### Зависимость · requirements.txt
+
+
+```python
+behave==1.2.6
+```
+
+## Результаты тестирования
+
 
 ```console
 $ python3 -m unittest -v
@@ -117,15 +140,14 @@ Ran 4 tests in 0.000s
 OK
 ```
 
-## Проверка сценариев
-
-Запуск после установки зависимостей — python3 -m behave. На GitHub Actions проверены три сценария и девять шагов. Ошибок и пропущенных шагов нет.
-
-## GitHub Actions · запуск 51606257877
-
 ```console
 $ python -m behave
 1 feature passed, 0 failed, 0 skipped
 3 scenarios passed, 0 failed, 0 skipped
 9 steps passed, 0 failed, 0 skipped, 0 undefined
 ```
+
+### Вывод
+
+Все четыре модульных теста и три сценария Behave прошли. Девять шагов выполнены без пропусков. Фильтр отличает отдельное слово «Программист» от формы «Программисты» и сохраняет составное название «Программист-стажёр».
+
