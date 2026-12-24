@@ -119,4 +119,13 @@ OK
 
 ## Проверка сценариев
 
-Запуск после установки зависимостей — python3 -m behave. На входах трёх сценариев функция отдельно вернула ожидаемые списки. Сам запуск Behave не проверен.
+Запуск после установки зависимостей — python3 -m behave. На GitHub Actions проверены три сценария и девять шагов. Ошибок и пропущенных шагов нет.
+
+## GitHub Actions · запуск 51606257877
+
+```console
+$ python -m behave
+1 feature passed, 0 failed, 0 skipped
+3 scenarios passed, 0 failed, 0 skipped
+9 steps passed, 0 failed, 0 skipped, 0 undefined
+```
