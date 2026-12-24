@@ -16,10 +16,3 @@
 | [РК1](RK-1/report.pdf) | Вариант 22, связи и запросы | `python3 main.py` |
 | [РК2](RK-2/report.pdf) | Рефакторинг и 18 проверок | `python3 -m unittest -v` |
 
-## Условия и допущения
-
-[Программа 2026](https://github.com/ugapanyuk/courses_content/wiki/COURSE_PCPL_MAIN_2026/) задаёт для ЛР2 только тему. Выбран подсчёт простых чисел. ЛР5 и ЛР6 предварительные, как в [примере группы](https://github.com/tagooci/PCPL). Условия взяты из [предыдущей программы](https://github.com/ugapanyuk/courses_content/wiki/COURSE_PCPL_MAIN) — [тестирование](https://github.com/ugapanyuk/BKIT_2022/wiki/lab_python_test) и [Rust](https://github.com/ugapanyuk/BKIT_2022/wiki/lab_rust).
-
-Условия [ЛР1](https://github.com/ugapanyuk/BKIT_2022/wiki/lab_python_intro), [ЛР3](https://github.com/ugapanyuk/BKIT_2022/wiki/lab_python_fp), [ЛР4](https://github.com/ugapanyuk/courses_content/wiki/F_sharp_base). В ЛР3 сохранено поле job-name всех 4635 записей [исходного файла](https://github.com/ugapanyuk/BKIT_2021/blob/main/notebooks/fp/files/data_light.json) в исходном порядке.
-
-[РК1](https://github.com/ugapanyuk/courses_current/blob/main/python/rk/pcpl/pcpl_rk_1.pdf) и [РК2](https://github.com/ugapanyuk/courses_current/blob/main/python/rk/pcpl/pcpl_rk_2.pdf). Номер определяет пару классов «Библиотека — Язык программирования». Для выбора запросов передайте кириллическую букву, например `python3 main.py Г`. Без параметров выполняются А, Б, В, Г, Д, Е. Слову «отдел» соответствует «язык», зарплате — число модулей. Для начальной А учитываются кириллица и латиница.
