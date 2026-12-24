@@ -7,29 +7,6 @@ on:
 permissions:
   contents: read
 jobs:
-  reports:
-    if: github.repository == 'ssswift/PCPL-2026' && github.event.before == '3de4cb58401a8615687feb43379c784eb73d435a' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Publish verified PDF, HTML and Markdown reports only
-        run: |
-          echo '5732395b4a9016cdc6215aa3b97d52112335b8f44213d087e00b55f0abc2f5e9  PCPL-2026.zip' | sha256sum -c -
-          unzip -q PCPL-2026.zip -d "$RUNNER_TEMP"
-          for dir in Lab-{1..6} RK-{1,2}; do
-            for ext in pdf html md; do
-              file="$dir/report.$ext"
-              cp "$RUNNER_TEMP/PCPL-2026/$file" "$file"
-              git add -- "$file"
-            done
-          done
-          test "$(git diff --cached --name-only | wc -l)" -eq 24
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Оформить шесть лабораторных и два РК по образцу МГТУ'
-          git push origin HEAD:main
   test:
     runs-on: ubuntu-latest
     steps:
